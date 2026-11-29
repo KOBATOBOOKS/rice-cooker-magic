@@ -39,6 +39,9 @@ nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.formfield{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700}.formfield.full{grid-column:1/-1}.formfield input,.formfield select,.formfield textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--brown);font-weight:400}.formfield textarea{min-height:86px;resize:vertical}.formactions{display:flex;gap:8px;margin-top:12px}.formactions button{flex:1;border-radius:20px;padding:10px;font-weight:800}.secondary{background:#fff1d8;color:#8b4d1d}
 .settingrow{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}.settingrow select{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;color:var(--brown)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#57351fee;color:#fff;padding:10px 16px;border-radius:20px;font-size:13px;z-index:20;max-width:90%;text-align:center}
+.vthumb{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed #ead9c5}.vthumb:last-child{border:0}.vthumb img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none}.vthumb .vnum{font-weight:900;color:#a4561b;width:22px;flex:none;text-align:center}.vthumb input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px;color:var(--brown)}.vthumb .vbtns{display:flex;flex-direction:column;gap:3px}.vthumb .vbtns button{background:#fff0dc;color:#a65c1d;border-radius:8px;width:30px;height:24px;font-size:12px;padding:0}
+.progress{height:10px;background:#f3e4d0;border-radius:6px;overflow:hidden;margin:10px 0}.progress div{height:100%;width:0;background:var(--orange);transition:width .2s}
+#videoPreview{width:100%;max-height:70vh;border-radius:14px;background:#000;margin-top:10px}
 footer{font-size:10px;color:#a18f7d;text-align:center;padding:20px}
 @media(min-width:520px){body{padding:16px 0}.app{border-radius:24px;overflow:hidden;min-height:calc(100vh - 32px)}nav{bottom:16px;border-radius:0 0 24px 24px}}
 </style>
@@ -59,6 +62,14 @@ footer{font-size:10px;color:#a18f7d;text-align:center;padding:20px}
 </section>
 <section id="searchPage" class="hidden"><button class="back" onclick="showPage('home')">‹ ホーム</button><h1 class="page-title">レシピを探す</h1><div class="filterrow" id="filters"></div><div id="webSearch"></div><div class="grid" id="allGrid"></div></section>
 <section id="detailPage" class="hidden"><button class="back" onclick="goBack()">‹ 戻る</button><div id="detailContent"></div></section>
+<section id="videoPage" class="hidden"><button class="back" onclick="openRecipe(currentId)">‹ レシピに戻る</button><h1 class="page-title">🎬 動画を作る</h1><div class="sub" id="videoRecipeName"></div>
+ <div class="panel"><h3>① 写真を選ぶ</h3><p class="sub" style="line-height:1.6;margin-top:0">手順の順番に選んでください。あとから↑↓で並べ替えられます。</p><button class="primary" onclick="document.getElementById('videoFiles').click()">📷 写真を選ぶ</button><input id="videoFiles" type="file" accept="image/*" multiple class="hidden" onchange="addVideoPhotos(event)"><div id="videoList" style="margin-top:10px"></div></div>
+ <div class="panel"><h3>② 設定</h3>
+  <div class="settingrow"><span>1枚の表示時間</span><select id="videoSec"><option value="2.5">2.5秒</option><option value="3.5" selected>3.5秒</option><option value="5">5秒</option></select></div>
+  <label class="settingrow" style="margin-top:10px"><span>材料の一覧を入れる</span><input type="checkbox" id="videoIng" checked></label>
+  <p class="sub" style="line-height:1.6">BGMはYouTubeに投稿するときに「オーディオライブラリ」から付けてください（著作権の心配がありません）。</p></div>
+ <div class="panel"><h3>③ 動画にする</h3><button class="primary" id="videoMakeBtn" style="width:100%" onclick="makeVideo()">🎬 動画を作る</button><p class="sub" style="line-height:1.6">作っている間（30〜60秒ほど）は、画面を開いたままにしてください。</p><div class="progress hidden" id="videoProgress"><div></div></div><div id="videoResult"></div></div>
+</section>
 <section id="favoritesPage" class="hidden"><h1 class="page-title">お気に入り</h1><div class="sub" style="margin-bottom:12px">保存したレシピをいつでも確認できます</div><div class="grid" id="favGrid"></div></section>
 <section id="myrecipesPage" class="hidden"><button class="back" onclick="showPage('home')">‹ ホーム</button><h1 class="page-title">マイレシピ</h1><div class="notice">オリジナルレシピは機種適合性「未確認」で保存されます。調理前に必ず炊飯器の取扱説明書を確認してください。</div><button class="primary" onclick="editOriginal()">＋ レシピを追加</button><div id="recipeForm" class="panel hidden"></div><h3>自分のレシピ</h3><div id="myRecipeGrid" class="grid"></div></section>
 <section id="mypagePage" class="hidden"><h1 class="page-title">マイページ・設定</h1>
@@ -66,7 +77,7 @@ footer{font-size:10px;color:#a18f7d;text-align:center;padding:20px}
  <div class="panel"><h3>💾 バックアップ</h3><p style="font-size:12px;line-height:1.7;margin-top:0">マイレシピとお気に入りはこの端末のブラウザだけに保存されています。機種変更やブラウザのデータ削除に備えて、ときどき書き出しておきましょう。</p><div class="formactions"><button class="secondary" onclick="exportData()">書き出す</button><button class="secondary" onclick="document.getElementById('importFile').click()">読み込む</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)"></div>
  <div class="panel"><h3>この試作版について</h3><p style="font-size:12px;line-height:1.7;margin:0">サンプルレシピの内容と炊飯器への適合性は、公開前に検証が必要です。</p></div>
 </section>
-<footer>炊飯器マジック 試作版 Ver.0.5<br>© 2026 KOBATOBOOKS</footer>
+<footer>炊飯器マジック 試作版 Ver.0.6<br>© 2026 KOBATOBOOKS</footer>
 </main>
 <nav>
 <button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>ホーム</button>
@@ -127,9 +138,9 @@ function focusSearch(){showPage("search");const i=document.getElementById("searc
 
 // ===== 画面切り替え =====
 function showPage(p){
- ["home","search","detail","favorites","mypage","myrecipes"].forEach(x=>document.getElementById(x+"Page").classList.toggle("hidden",x!==p));
- document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p||(p==="detail"&&b.dataset.page===lastListPage)));
- if(p!=="detail"&&p!=="mypage")lastListPage=p;
+ ["home","search","detail","favorites","mypage","myrecipes","video"].forEach(x=>document.getElementById(x+"Page").classList.toggle("hidden",x!==p));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p||((p==="detail"||p==="video")&&b.dataset.page===lastListPage)));
+ if(!["detail","mypage","video"].includes(p))lastListPage=p;
  if(p==="home")renderHome();
  if(p==="search"){renderFilters();renderAll()}
  if(p==="favorites"){const a=allRecipes().filter(r=>favorites.includes(r.id));document.getElementById("favGrid").innerHTML=a.length?a.map(card).join(""):'<div class="empty">まだお気に入りはありません。<br>レシピの♡を押して保存しましょう。</div>'}
@@ -196,6 +207,7 @@ ${r.original?`<div class="notice">⚠️ 機種適合性：${esc(r.compatibility
 ${src?`<div class="panel source" style="font-size:12px">🔗 参考：<a href="${esc(src)}" target="_blank" rel="noopener">${esc(src)}</a></div>`:""}
 <div class="panel"><h3>🧺 材料 <span style="font-size:11px;font-weight:400;color:#8a7869">（人数に合わせて自動換算）</span></h3><div class="servings"><span>人数</span><button onclick="changeServings(-1)" aria-label="減らす">−</button><b id="servingNum">${servings}人前</b><button onclick="changeServings(1)" aria-label="増やす">＋</button></div><div id="ingredients">${ingredientHTML(r)}</div><div id="capacityNotice" class="notice" style="margin-bottom:0"></div></div>
 <div class="panel"><h3>👩‍🍳 作り方</h3>${r.steps.map((s,i)=>`<div class="step"><span class="num">${i+1}</span><p>${esc(s)}</p></div>`).join("")}</div>
+<button class="primary" style="width:100%;margin-top:4px;background:#e2577a" onclick="openVideoMaker()">🎬 写真から動画を作る</button>
 ${r.original?`<div class="formactions"><button class="secondary" onclick="editOriginal('${r.id}')">編集</button><button class="secondary" onclick="deleteOriginal('${r.id}')">削除</button></div>`:""}
 <button id="detailFav" class="primary" style="width:100%;margin-top:14px" onclick="toggleFav('${r.id}')"></button>`;
  updateDetailFav();showPage("detail");updateCapacityNotice(r)}
@@ -273,6 +285,112 @@ function importData(ev){
  }catch(e){toast("読み込めませんでした。炊飯器マジックのバックアップファイルを選んでください")}
  ev.target.value=""};
  reader.readAsText(file)}
+
+// ===== 写真から動画を作る（Ver.0.6） =====
+// 写真は動画づくりにだけ使い、端末の保存領域には残さない
+let videoPhotos=[]; // {img, url, caption}
+const APP_URL="kobatobooks.github.io/rice-cooker-magic";
+function openVideoMaker(){
+ const r=findRecipe(currentId);if(!r)return;
+ if(videoPhotos.recipeId!==r.id){videoPhotos.forEach(p=>URL.revokeObjectURL(p.url));videoPhotos=[];videoPhotos.recipeId=r.id;document.getElementById("videoResult").innerHTML=""}
+ document.getElementById("videoRecipeName").textContent=r.name;
+ document.getElementById("videoIng").checked=r.ingredients.length>0;
+ renderVideoList();showPage("video")}
+function shortStep(s){s=String(s||"").replace(/[。．]$/,"");return s.length<=22?s:""}
+async function addVideoPhotos(ev){
+ const r=findRecipe(currentId),files=[...ev.target.files];ev.target.value="";
+ for(const f of files){
+  const url=URL.createObjectURL(f);
+  const img=await new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=url});
+  if(!img){URL.revokeObjectURL(url);continue}
+  const n=videoPhotos.length;
+  videoPhotos.push({img,url,caption:shortStep(r?.steps?.[n])});
+ }
+ renderVideoList()}
+function renderVideoList(){
+ const el=document.getElementById("videoList");
+ if(!videoPhotos.length){el.innerHTML='<div class="empty" style="padding:15px">まだ写真がありません</div>';return}
+ el.innerHTML=videoPhotos.map((p,i)=>`<div class="vthumb"><span class="vnum">${i+1}</span><img src="${p.url}" alt=""><input value="${esc(p.caption)}" maxlength="30" placeholder="短い一言（例：バナナをつぶす）" oninput="videoPhotos[${i}].caption=this.value"><div class="vbtns"><button onclick="moveVideoPhoto(${i},-1)" aria-label="上へ">↑</button><button onclick="moveVideoPhoto(${i},1)" aria-label="下へ">↓</button><button onclick="removeVideoPhoto(${i})" aria-label="削除">✕</button></div></div>`).join("")}
+function moveVideoPhoto(i,d){const j=i+d;if(j<0||j>=videoPhotos.length)return;[videoPhotos[i],videoPhotos[j]]=[videoPhotos[j],videoPhotos[i]];renderVideoList()}
+function removeVideoPhoto(i){URL.revokeObjectURL(videoPhotos[i].url);videoPhotos.splice(i,1);renderVideoList()}
+
+// --- 描画のための小物 ---
+const VW=1080,VH=1920,FONT='"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif';
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function wrapLines(ctx,text,maxW){const lines=[];let cur="";for(const ch of String(text)){if(ch==="\n"){lines.push(cur);cur="";continue}if(ctx.measureText(cur+ch).width>maxW&&cur){lines.push(cur);cur=ch}else cur+=ch}if(cur)lines.push(cur);return lines}
+function drawBg(ctx){const g=ctx.createLinearGradient(0,0,VW,VH);g.addColorStop(0,"#fffaf0");g.addColorStop(1,"#ffe9cc");ctx.fillStyle=g;ctx.fillRect(0,0,VW,VH);
+ ctx.fillStyle="#ffffff";rr(ctx,250,90,580,110,55);ctx.fill();ctx.fillStyle="#f47b20";ctx.font=`900 54px ${FONT}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("🍚 炊飯器マジック",VW/2,147)}
+function drawPhoto(ctx,img,cx,cy,maxW,maxH,zoom){
+ const s=Math.min(maxW/img.width,maxH/img.height),w=img.width*s,h=img.height*s,x=cx-w/2,y=cy-h/2;
+ ctx.save();ctx.shadowColor="#9b612540";ctx.shadowBlur=30;ctx.shadowOffsetY=10;ctx.fillStyle="#fff";rr(ctx,x-14,y-14,w+28,h+28,44);ctx.fill();ctx.restore();
+ ctx.save();rr(ctx,x,y,w,h,34);ctx.clip();const zw=w*zoom,zh=h*zoom;ctx.drawImage(img,cx-zw/2,cy-zh/2,zw,zh);ctx.restore();return y+h}
+function drawCaption(ctx,text,y,size=68){
+ ctx.font=`900 ${size}px ${FONT}`;const lines=wrapLines(ctx,text,880).slice(0,3);if(!lines.length)return;
+ const lh=size*1.35,h=lines.length*lh+70;ctx.fillStyle="#57351f";rr(ctx,70,y,940,h,46);ctx.fill();
+ ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";lines.forEach((l,i)=>ctx.fillText(l,VW/2,y+35+lh*(i+.5)))}
+function drawDots(ctx,n,cur){const gap=34,x0=VW/2-(n-1)*gap/2;for(let i=0;i<n;i++){ctx.beginPath();ctx.arc(x0+i*gap,1800,i===cur?12:8,0,Math.PI*2);ctx.fillStyle=i===cur?"#f47b20":"#f0d3b0";ctx.fill()}}
+
+// --- 場面（シーン）を組み立てる ---
+function buildScenes(r,photos,sec,withIng){
+ const scenes=[],hero=photos[photos.length-1];
+ scenes.push({dur:3,draw(ctx,t){drawBg(ctx);
+  ctx.fillStyle="#a4561b";ctx.font=`800 62px ${FONT}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("炊飯器で作る",VW/2,380);
+  ctx.font=`900 104px ${FONT}`;ctx.fillStyle="#57351f";wrapLines(ctx,r.name,960).slice(0,2).forEach((l,i)=>ctx.fillText(l,VW/2,510+i*125));
+  if(hero)drawPhoto(ctx,hero.img,VW/2,1150,900,720,1+t*0.05);
+  ctx.fillStyle="#fff5d9";rr(ctx,240,1610,600,100,50);ctx.fill();ctx.fillStyle="#74451f";ctx.font=`800 50px ${FONT}`;ctx.fillText("材料を入れてスイッチON♪",VW/2,1662)}});
+ const ing=r.ingredients.concat(Array.isArray(r.seasonings)?r.seasonings:parseIngredientLines(r.seasonings));
+ if(withIng&&ing.length)scenes.push({dur:Math.min(6,3+ing.length*0.3),draw(ctx){drawBg(ctx);
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#57351f";ctx.font=`900 80px ${FONT}`;ctx.fillText(`🧺 材料（${r.baseServings||2}人前）`,VW/2,360);
+  const list=ing.slice(0,11),lh=Math.min(105,1150/list.length);ctx.fillStyle="#fff";rr(ctx,90,450,900,list.length*lh+80,40);ctx.fill();
+  list.forEach(([n,v],i)=>{const y=490+lh*(i+.5);ctx.font=`700 54px ${FONT}`;ctx.fillStyle="#57351f";ctx.textAlign="left";ctx.fillText(n,150,y);ctx.textAlign="right";ctx.fillStyle="#a4561b";ctx.fillText(v,930,y);
+   if(i<list.length-1){ctx.strokeStyle="#ead9c5";ctx.setLineDash([10,10]);ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(150,y+lh/2);ctx.lineTo(930,y+lh/2);ctx.stroke();ctx.setLineDash([])}})}});
+ photos.forEach((p,i)=>scenes.push({dur:sec,draw(ctx,t){drawBg(ctx);
+  ctx.fillStyle="#f47b20";rr(ctx,VW/2-140,260,280,84,42);ctx.fill();ctx.fillStyle="#fff";ctx.font=`900 50px ${FONT}`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(`STEP ${i+1}`,VW/2,303);
+  const bottom=drawPhoto(ctx,p.img,VW/2,860,960,900,1+t*0.06);
+  drawCaption(ctx,p.caption||"",Math.max(bottom+70,1340));drawDots(ctx,photos.length,i)}}));
+ scenes.push({dur:3.5,draw(ctx){drawBg(ctx);ctx.textAlign="center";ctx.textBaseline="middle";
+  if(hero)drawPhoto(ctx,hero.img,VW/2,720,760,620,1.02);
+  ctx.fillStyle="#57351f";ctx.font=`900 84px ${FONT}`;ctx.fillText("できあがり！",VW/2,1180);
+  ctx.font=`700 50px ${FONT}`;ctx.fillStyle="#765c45";ctx.fillText("レシピの記録は「炊飯器マジック」で",VW/2,1330);
+  ctx.fillStyle="#fff";rr(ctx,80,1400,920,110,55);ctx.fill();ctx.fillStyle="#b95b12";ctx.font=`800 38px ${FONT}`;ctx.fillText(APP_URL,VW/2,1456);
+  ctx.fillStyle="#a18f7d";ctx.font=`600 40px ${FONT}`;ctx.fillText("© 2026 KOBATOBOOKS",VW/2,1720)}});
+ return scenes}
+function drawAt(ctx,scenes,time){
+ const FADE=0.45;let acc=0;
+ for(let i=0;i<scenes.length;i++){const sc=scenes[i];
+  if(time<acc+sc.dur||i===scenes.length-1){const local=Math.min(1,Math.max(0,(time-acc)/sc.dur));sc.draw(ctx,local);
+   const into=time-acc;if(i>0&&into<FADE){ctx.save();ctx.globalAlpha=1-into/FADE;scenes[i-1].draw(ctx,1);ctx.restore()}return}
+  acc+=sc.dur}}
+function pickMime(){const c=["video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];return c.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||""}
+
+async function makeVideo(){
+ const r=findRecipe(currentId);if(!r)return;
+ if(videoPhotos.length<2){toast("写真を2枚以上選んでください");return}
+ if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){toast("このブラウザでは動画を作れません。最新のSafariかChromeで開いてください");return}
+ const btn=document.getElementById("videoMakeBtn"),prog=document.getElementById("videoProgress"),bar=prog.firstElementChild,result=document.getElementById("videoResult");
+ btn.disabled=true;btn.textContent="作っています…";prog.classList.remove("hidden");bar.style.width="0";result.innerHTML="";
+ const scenes=buildScenes(r,videoPhotos.slice(),Number(document.getElementById("videoSec").value),document.getElementById("videoIng").checked);
+ const total=scenes.reduce((a,s)=>a+s.dur,0);
+ const canvas=document.createElement("canvas");canvas.width=VW;canvas.height=VH;const ctx=canvas.getContext("2d");
+ drawAt(ctx,scenes,0);
+ const mime=pickMime(),stream=canvas.captureStream(30);
+ const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:6_000_000}:{videoBitsPerSecond:6_000_000});
+ const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ const done=new Promise(res=>rec.onstop=res);
+ rec.start(500);
+ const start=performance.now();
+ await new Promise(res=>{const tick=()=>{const t=(performance.now()-start)/1000;drawAt(ctx,scenes,Math.min(t,total));bar.style.width=Math.min(100,t/total*100)+"%";if(t>=total+0.3){res();return}requestAnimationFrame(tick)};requestAnimationFrame(tick)});
+ rec.stop();await done;stream.getTracks().forEach(t=>t.stop());
+ const type=(rec.mimeType||mime||"video/webm").split(";")[0],ext=type.includes("mp4")?"mp4":"webm";
+ const blob=new Blob(chunks,{type}),url=URL.createObjectURL(blob),fname=`${r.name.replace(/[\\/:*?"<>|]/g,"")}_炊飯器マジック.${ext}`;
+ window.lastVideo={blob,fname};
+ result.innerHTML=`<video id="videoPreview" src="${url}" controls playsinline></video><div class="formactions"><button class="primary" onclick="saveVideo()">💾 動画を保存</button></div><p class="sub" style="line-height:1.6">保存したら、YouTubeアプリの「＋」→「ショート」から投稿し、BGMを付けてください。説明欄にアプリのURLも貼っておきましょう。</p>`;
+ btn.disabled=false;btn.textContent="🎬 もう一度作る";prog.classList.add("hidden")}
+async function saveVideo(){
+ const v=window.lastVideo;if(!v)return;
+ const file=new File([v.blob],v.fname,{type:v.blob.type});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:v.fname});return}catch(e){if(e.name==="AbortError")return}}
+ const a=document.createElement("a");a.href=URL.createObjectURL(v.blob);a.download=v.fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 
 // ===== 起動 =====
 renderCats();renderHome();renderFilters();
