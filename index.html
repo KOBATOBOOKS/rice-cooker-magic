@@ -56,6 +56,7 @@ nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,
 .vthumb{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed #ead9c5}.vthumb:last-child{border:0}.vthumb img{width:64px;height:64px;object-fit:cover;border-radius:10px;flex:none}.vthumb .vnum{font-weight:900;color:#a4561b;width:22px;flex:none;text-align:center}.vthumb input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:9px;color:var(--brown)}.vthumb .vbtns{display:flex;flex-direction:column;gap:3px}.vthumb .vbtns button{background:#fff0dc;color:#a65c1d;border-radius:8px;width:30px;height:24px;font-size:12px;padding:0}
 .progress{height:10px;background:#f3e4d0;border-radius:6px;overflow:hidden;margin:10px 0}.progress div{height:100%;width:0;background:var(--orange);transition:width .2s}
 #videoPreview{width:100%;max-height:70vh;border-radius:14px;background:#000;margin-top:10px}
+.videolink{display:block;position:relative;margin:12px 0;border-radius:16px;overflow:hidden;background:#3e2b20;color:#fff;text-decoration:none;text-align:center}.videolink img{display:block;width:100%;max-height:220px;object-fit:cover;opacity:.8}.videolink span{display:block;padding:12px;font-weight:800;background:#e2577a}
 footer{font-size:10px;color:#a18f7d;text-align:center;padding:20px}
 @media(min-width:520px){body{padding:16px 0}.app{border-radius:24px;overflow:hidden;min-height:calc(100vh - 32px)}nav{bottom:16px;border-radius:0 0 24px 24px}}
 </style>
@@ -68,7 +69,7 @@ footer{font-size:10px;color:#a18f7d;text-align:center;padding:20px}
 </header>
 <main>
 <section id="homePage">
- <div class="hero"><div><span class="pill">入れて、押すだけ♪</span><h1>忙しい日の<br>炊飯器ごはん</h1><p>一人暮らし・共働き・料理が苦手でも大丈夫。実際に作って確かめたレシピだけ</p></div><button onclick="filterCat('検証済み')">✅ 検証済みレシピを見る</button></div>
+ <div class="hero"><div><span class="pill">入れて、押すだけ♪</span><h1>忙しい日の<br>炊飯器ごはん</h1><p>一人暮らし・共働き・料理が苦手でも大丈夫。実際に作って確かめたレシピだけ</p></div><button onclick="filterCat('すべて')">🍚 レシピを見る</button></div>
  <section class="section"><div class="sectionhead"><div><h2>✅ 炊飯器マジックのレシピ</h2><div class="sub">ショウタロウが実際に作って確かめたレシピ（順次追加中）</div></div><button class="textbtn" onclick="filterCat('すべて')">もっと見る ›</button></div><div class="grid" id="popularGrid"></div></section>
  <section class="section"><div class="sectionhead"><div><h2>🍳 料理カテゴリー</h2><div class="sub">作りたい料理から選ぼう</div></div></div><div class="categories" id="categories"></div></section>
  <section class="section"><div class="sectionhead"><div><h2>✎ 最近のマイレシピ</h2><div class="sub">自分で登録したレシピ</div></div><button class="textbtn" onclick="showPage('myrecipes')">すべて見る ›</button></div><div class="grid" id="recentGrid"></div></section>
@@ -92,7 +93,7 @@ footer{font-size:10px;color:#a18f7d;text-align:center;padding:20px}
  <div class="panel"><h3>💾 バックアップ</h3><p style="font-size:12px;line-height:1.7;margin-top:0">マイレシピとお気に入りはこの端末のブラウザだけに保存されています。機種変更やブラウザのデータ削除に備えて、ときどき書き出しておきましょう。</p><div class="formactions"><button class="secondary" onclick="exportData()">書き出す</button><button class="secondary" onclick="document.getElementById('importFile').click()">読み込む</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)"></div>
  <div class="panel"><h3>この試作版について</h3><p style="font-size:12px;line-height:1.7;margin:0">「✅ 検証済み」のレシピは、ショウタロウが記載の炊飯器・モードで実際に作って確かめたものです。「検証中」のレシピは内容を確認中です。どのレシピも、お使いの炊飯器の取扱説明書で調理モードや容量を確認してから作ってください。</p></div>
 </section>
-<footer>炊飯器マジック 試作版 Ver.0.8.1<br>© 2026 KOBATOBOOKS</footer>
+<footer>炊飯器マジック 試作版 Ver.0.9<br>© 2026 KOBATOBOOKS</footer>
 </main>
 <nav>
 <button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>ホーム</button>
@@ -127,22 +128,23 @@ function findRecipe(id){return allRecipes().find(r=>r.id===String(id))}
 
 // ===== 小物 =====
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function youtubeId(u){const m=String(u||"").match(/(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/)|youtu\.be\/)([\w-]{11})/);return m?m[1]:""}
 function safeUrl(u){try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:""}catch(e){return ""}}
 function toast(msg){document.querySelectorAll(".toast").forEach(x=>x.remove());const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
 
 // ===== 一覧カード =====
 function card(r){
  const pic=r.photo?`<img src="${esc(r.photo)}" alt="">`:esc(r.emoji||"🍳");
- return `<article class="card" onclick="openRecipe('${r.id}')"><button class="fav" aria-label="お気に入り" onclick="toggleFav('${r.id}',event)">${favorites.includes(r.id)?"♥":"♡"}</button><div class="foodpic">${pic}</div><div class="cardbody"><h3>${esc(r.name)}</h3><div class="meta"><span>⏱ ${esc(r.time||"時間未入力")}</span><span>${r.original?"✎ オリジナル":r.verified?"✅ 検証済み":"検証中"}</span></div></div></article>`}
+ return `<article class="card" onclick="openRecipe('${r.id}')"><button class="fav" aria-label="お気に入り" onclick="toggleFav('${r.id}',event)">${favorites.includes(r.id)?"♥":"♡"}</button><div class="foodpic">${pic}</div><div class="cardbody"><h3>${esc(r.name)}</h3><div class="meta"><span>⏱ ${esc(r.time||"時間未入力")}</span><span>${r.original?"✎ オリジナル":r.verified?"✅ 検証済み":"検証中"}</span>${r.videoUrl?"<span>▶ 動画あり</span>":""}</div></div></article>`}
 function renderCats(){document.getElementById("categories").innerHTML=cats.map(([c,i])=>`<button class="cat" onclick="filterCat('${c}')"><span class="ico">${i}</span>${c}</button>`).join("")}
 function renderHome(){
  document.getElementById("popularGrid").innerHTML=officialRecipes.slice(0,6).map(card).join("");
  document.getElementById("recentGrid").innerHTML=originalRecipes.length?originalRecipes.slice(0,4).map(card).join(""):'<div class="empty">まだマイレシピがありません。<br>作ってうまくいったレシピを登録してみよう！</div>'}
-function renderFilters(){document.getElementById("filters").innerHTML=["すべて","検証済み",...cats.map(c=>c[0])].map(c=>`<button class="${currentCat===c?"active":""}" onclick="filterCat('${c}')">${c}</button>`).join("")}
+function renderFilters(){document.getElementById("filters").innerHTML=["すべて",...cats.map(c=>c[0])].map(c=>`<button class="${currentCat===c?"active":""}" onclick="filterCat('${c}')">${c}</button>`).join("")}
 function renderAll(){
  const q=document.getElementById("searchInput").value.trim();
  const ql=q.toLowerCase();
- const list=allRecipes().filter(r=>(currentCat==="すべて"||(currentCat==="検証済み"?r.verified:r.cat===currentCat))&&(!ql||(r.name+r.cat+(r.desc||"")+r.ingredients.map(x=>x[0]).join("")+(r.seasonings||"")).toLowerCase().includes(ql)));
+ const list=allRecipes().filter(r=>(currentCat==="すべて"||(currentCat==="検証済み"?r.verified:r.cat===currentCat))&&(!ql||(r.name+r.cat+(r.desc||"")+(r.verified?"検証済み":"")+(r.model||"")+(r.mode||"")+r.ingredients.map(x=>x[0]).join("")+(r.seasonings||"")).toLowerCase().includes(ql)));
  document.getElementById("allGrid").innerHTML=list.length?list.map(card).join(""):'<div class="empty">アプリ内には該当するレシピがありません。<br>上のボタンからネットで探してみよう。</div>';
  renderWebSearch(q)}
 function renderWebSearch(q){
@@ -181,6 +183,7 @@ function editOriginal(id=null){
 <label class="formfield">調理モード<input name="mode" value="${esc(r?.mode)}" placeholder="例：炊き込み"></label>
 <label class="formfield">調理時間（分）<input name="minutes" type="number" min="1" value="${esc(r?.minutes)}"></label>
 <label class="formfield">参考URL<input name="sourceUrl" type="url" value="${esc(r?.sourceUrl)}" placeholder="https://..."></label>
+<label class="formfield full">作り方の動画URL（YouTubeなど）<input name="videoUrl" type="url" value="${esc(r?.videoUrl)}" placeholder="https://www.youtube.com/shorts/..."></label>
 <label class="formfield">材料（基準人数分）<textarea name="ingredients" placeholder="米 2合\n鶏もも肉 1枚\n玉ねぎ 1/2個" required>${esc((r?.ingredients||[]).map(x=>x[0]+" "+x[1]).join("\n"))}</textarea></label>
 <label class="formfield">調味料<textarea name="seasonings" placeholder="しょうゆ 大さじ1\nコンソメ 小さじ1">${esc(r?.seasonings)}</textarea></label>
 <label class="formfield full">調理手順<textarea name="steps" required placeholder="手順を1行ずつ入力">${esc((r?.steps||[]).join("\n"))}</textarea></label>
@@ -203,7 +206,7 @@ async function saveOriginal(ev,id){
   ingredients:parseIngredientLines(d.get("ingredients")),seasonings:String(d.get("seasonings")||""),
   steps:String(d.get("steps")).split("\n").map(s=>s.trim()).filter(Boolean),
   baseServings:Math.max(1,Number(d.get("servings"))||2),model:String(d.get("model")||""),mode:String(d.get("mode")||""),
-  sourceUrl:safeUrl(String(d.get("sourceUrl")||"")),photo,compatibility:"未確認",updatedAt:Date.now()};
+  sourceUrl:safeUrl(String(d.get("sourceUrl")||"")),videoUrl:safeUrl(String(d.get("videoUrl")||"")),photo,compatibility:"未確認",updatedAt:Date.now()};
  const backup=originalRecipes.slice();
  originalRecipes=old?originalRecipes.map(x=>x.id===r.id?r:x):[r,...originalRecipes];
  if(!store("cm-original-recipes",originalRecipes)){originalRecipes=backup;return}
@@ -218,8 +221,9 @@ function deleteOriginal(id){
 function openRecipe(id){
  const r=findRecipe(id);if(!r)return;
  currentId=r.id;servings=r.baseServings||2;
- const src=safeUrl(r.sourceUrl||"");
+ const src=safeUrl(r.sourceUrl||""),vurl=safeUrl(r.videoUrl||""),yid=youtubeId(vurl);
  document.getElementById("detailContent").innerHTML=`<h1 class="page-title">${esc(r.name)}</h1>${r.photo?`<img class="recipephoto" src="${esc(r.photo)}" alt="">`:`<div class="detailhero">${esc(r.emoji)}</div>`}<p>${esc(r.desc)}</p>
+${vurl?`<a class="videolink" href="${esc(vurl)}" target="_blank" rel="noopener">${yid?`<img src="https://i.ytimg.com/vi/${yid}/hqdefault.jpg" alt="" loading="lazy">`:""}<span>▶ 作り方の動画を見る</span></a>`:""}
 <div class="detailmeta"><span class="badge">⏱ ${esc(r.time||"時間未入力")}</span><span class="badge">${esc(r.cat)}</span><span class="badge">${r.original?"✎ オリジナル":r.verified?"✅ 検証済み":"検証中"}</span>${r.model?`<span class="badge">🍚 ${esc(r.model)}</span>`:""}${r.mode?`<span class="badge">⚙ ${esc(r.mode)}</span>`:""}</div>
 ${r.original?`<div class="notice">⚠️ 機種適合性：${esc(r.compatibility||"未確認")}。登録した炊飯器・モードが使えることや、このレシピの安全性を確認した表示ではありません。取扱説明書を確認してください。<br>炊飯器：${esc(r.model||"未指定")} ／ モード：${esc(r.mode||"未指定")}</div>`:r.verified?`<div class="notice">✅ ${esc(r.verifiedBy||"ショウタロウ")}が「${esc(r.model||"記載の炊飯器")}」の「${esc(r.mode||"記載のモード")}」で実際に作って確かめたレシピです。炊飯器によって使えるモードや容量が違うので、お使いの機種の取扱説明書も確認してください。</div>`:`<div class="notice">⚠️ このレシピは内容を確認中です。炊飯器の取扱説明書で該当調理の可否・容量・条件を確認してください。</div>`}
 ${src?`<div class="panel source" style="font-size:12px">🔗 参考：<a href="${esc(src)}" target="_blank" rel="noopener">${esc(src)}</a></div>`:""}
@@ -294,7 +298,7 @@ function importData(ev){
  reader.onload=()=>{try{
   const data=JSON.parse(reader.result);
   if(data.app!=="rice-cooker-magic"||!Array.isArray(data.originalRecipes))throw new Error("format");
-  const incoming=data.originalRecipes.filter(r=>r&&r.name&&Array.isArray(r.ingredients)&&Array.isArray(r.steps)).map(r=>({...r,id:ID_RE.test(String(r.id))?String(r.id):"o_"+Date.now()+Math.random().toString(36).slice(2,6),original:true,compatibility:"未確認",sourceUrl:safeUrl(r.sourceUrl||""),photo:/^data:image\//.test(r.photo||"")?r.photo:""}));
+  const incoming=data.originalRecipes.filter(r=>r&&r.name&&Array.isArray(r.ingredients)&&Array.isArray(r.steps)).map(r=>({...r,id:ID_RE.test(String(r.id))?String(r.id):"o_"+Date.now()+Math.random().toString(36).slice(2,6),original:true,compatibility:"未確認",sourceUrl:safeUrl(r.sourceUrl||""),videoUrl:safeUrl(r.videoUrl||""),photo:/^data:image\//.test(r.photo||"")?r.photo:""}));
   const ids=new Set(originalRecipes.map(r=>r.id));
   const added=incoming.filter(r=>!ids.has(r.id));
   originalRecipes=[...added,...originalRecipes];
@@ -410,8 +414,15 @@ async function makeVideo(){
  const type=(rec.mimeType||mime||"video/webm").split(";")[0],ext=type.includes("mp4")?"mp4":"webm";
  const blob=new Blob(chunks,{type}),url=URL.createObjectURL(blob),fname=`${title.replace(/[\\/:*?"<>|]/g,"")}_炊飯器マジック.${ext}`;
  window.lastVideo={blob,fname};
- result.innerHTML=`<video id="videoPreview" src="${url}" controls playsinline></video><button class="primary" style="width:100%;margin-top:12px;font-size:15px" onclick="postVideo()">📤 投稿する<br><small style="font-weight:700">YouTube・Instagram・TikTok・LINE</small></button><button class="secondary" style="width:100%;margin-top:8px;border-radius:20px;padding:10px;font-weight:800" onclick="downloadVideo()">💾 保存だけする</button><p class="sub" style="line-height:1.6">共有画面で投稿したいアプリを選んでください。YouTubeはショートとして投稿し、BGMはYouTubeの中で付けると著作権の心配がありません。<br>※ショートの説明欄のリンクは押せないので、アプリのURLはチャンネルのプロフィールのリンクに登録しておきましょう。</p>`;
+ result.innerHTML=`<video id="videoPreview" src="${url}" controls playsinline></video><button class="primary" style="width:100%;margin-top:12px;font-size:15px" onclick="postVideo()">📤 投稿する<br><small style="font-weight:700">YouTube・Instagram・TikTok・LINE</small></button><button class="secondary" style="width:100%;margin-top:8px;border-radius:20px;padding:10px;font-weight:800" onclick="downloadVideo()">💾 保存だけする</button><p class="sub" style="line-height:1.6">共有画面で投稿したいアプリを選んでください。YouTubeはショートとして投稿し、BGMはYouTubeの中で付けると著作権の心配がありません。<br>※ショートの説明欄のリンクは押せないので、アプリのURLはチャンネルのプロフィールのリンクに登録しておきましょう。</p>${r.original?`<div class="panel" style="margin-top:12px"><h3>🔗 投稿した動画をレシピにつなげる</h3><p class="sub" style="line-height:1.6;margin-top:0">投稿した動画のURLを貼ると、このレシピのページから動画を見られるようになります。</p><div class="formgrid"><label class="formfield full"><input id="postedVideoUrl" type="url" placeholder="https://www.youtube.com/shorts/..." value="${esc(r.videoUrl||"")}"></label></div><div class="formactions"><button class="primary" onclick="savePostedVideoUrl('${r.id}')">レシピに登録する</button></div></div>`:r.quick?`<p class="sub" style="line-height:1.6">💡 レシピとして登録しておくと、投稿した動画のURLをレシピのページに載せられます。</p>`:""}`;
  btn.disabled=false;btn.textContent="🎬 もう一度作る";prog.classList.add("hidden")}
+function savePostedVideoUrl(id){
+ const u=safeUrl(document.getElementById("postedVideoUrl").value.trim());
+ if(!u){toast("https:// から始まるURLを貼ってください");return}
+ const backup=originalRecipes.slice();
+ originalRecipes=originalRecipes.map(x=>x.id===id?{...x,videoUrl:u}:x);
+ if(!store("cm-original-recipes",originalRecipes)){originalRecipes=backup;return}
+ toast("レシピに動画を登録しました")}
 async function postVideo(){
  const v=window.lastVideo;if(!v)return;
  const file=new File([v.blob],v.fname,{type:v.blob.type});
