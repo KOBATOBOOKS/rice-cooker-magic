@@ -26,7 +26,7 @@ main{padding:16px}
 .section{margin-top:23px}.sectionhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.section h2{font-size:18px;margin:0}.sub{font-size:11px;color:var(--muted);margin-top:3px}.textbtn{background:transparent;color:var(--orange);font-size:12px;font-weight:800}
 .categories{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.cat{background:white;border:1px solid var(--line);border-radius:17px;padding:10px 3px 8px;text-align:center;color:var(--brown);font-size:11px;font-weight:700}.cat .ico{font-size:27px;display:block;margin-bottom:5px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{background:white;border:1px solid var(--line);border-radius:17px;overflow:hidden;position:relative;box-shadow:0 3px 9px #80552a0b;cursor:pointer}.foodpic{height:112px;display:grid;place-items:center;font-size:53px;background:linear-gradient(135deg,#fce8c9,#f8d9bc);overflow:hidden}.foodpic img{width:100%;height:100%;object-fit:cover}.cardbody{padding:10px}.card h3{font-size:13px;margin:0 0 7px;line-height:1.4}.meta{font-size:10px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}.fav{position:absolute;right:8px;top:8px;background:#ffffffdf;border-radius:50%;width:30px;height:30px;color:#e76c66;font-size:18px;z-index:1}
-.bannerrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.feature{border-radius:18px;padding:15px 12px;min-height:115px;text-align:left;color:var(--brown);font-weight:800;line-height:1.5}.feature span{display:block;font-size:25px;margin-bottom:5px}.feature.pink{background:var(--pink)}.feature.green{background:var(--green)}
+.bannerrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.feature{border-radius:18px;padding:15px 12px;min-height:115px;text-align:left;color:var(--brown);font-weight:800;line-height:1.5}.feature span{display:block;font-size:25px;margin-bottom:5px}.feature small{display:block;margin-top:4px;font-weight:700}.feature.pink{background:var(--pink)}.feature.green{background:var(--green)}
 .page-title{font-size:22px;margin:8px 0 4px}.back{background:transparent;color:var(--orange);font-weight:800;padding:5px 0}.detailhero{border-radius:20px;background:linear-gradient(135deg,#f7dcb8,#f4c99d);height:190px;display:grid;place-items:center;font-size:88px;margin:12px 0}
 .recipephoto{display:block;width:100%;height:220px;object-fit:cover;border-radius:20px;margin:12px 0}
 .detailmeta{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.badge{background:white;border:1px solid var(--line);padding:6px 10px;border-radius:18px;font-size:11px}.notice{background:#fff1d8;border-left:4px solid #e79a35;padding:12px;border-radius:10px;font-size:12px;line-height:1.65;margin:14px 0}.notice.stop{background:#ffe5e5;border-left-color:#d9534f}
@@ -49,16 +49,16 @@ footer{font-size:10px;color:#a18f7d;text-align:center;padding:20px}
 <body>
 <div class="app">
 <header>
- <div class="brandrow"><div class="logo">🍚</div><div><div class="brand">炊飯器マジック</div><div class="tag">レシピを記録して、30秒動画に♪ 炊飯器料理もおまかせ！</div></div><button class="gear" aria-label="設定" onclick="showPage('mypage')">⚙</button></div>
+ <div class="brandrow"><div class="logo">🍚</div><div><div class="brand">炊飯器マジック</div><div class="tag">材料を入れて、スイッチON♪ 忙しい日も炊飯器におまかせ！</div></div><button class="gear" aria-label="設定" onclick="showPage('mypage')">⚙</button></div>
  <div class="search"><input id="searchInput" type="search" placeholder="料理名・材料から探す" enterkeyhint="search"><button onclick="doSearch()">検索</button></div>
 </header>
 <main>
 <section id="homePage">
- <div class="hero"><div><span class="pill">写真を選ぶだけ♪</span><h1>作ったレシピを<br>30秒動画に！</h1><p>YouTube・Instagram・TikTok・LINEにそのまま投稿</p></div><button onclick="openVideoMaker()">🎬 レシピを動画にする</button></div>
+ <div class="hero"><div><span class="pill">入れて、押すだけ♪</span><h1>忙しい日の<br>炊飯器ごはん</h1><p>一人暮らし・共働き・料理が苦手でも大丈夫。実際に作って確かめたレシピだけ</p></div><button onclick="filterCat('検証済み')">✅ 検証済みレシピを見る</button></div>
+ <section class="section"><div class="sectionhead"><div><h2>✅ 炊飯器マジックのレシピ</h2><div class="sub">ショウタロウが実際に作って確かめたレシピ（順次追加中）</div></div><button class="textbtn" onclick="filterCat('すべて')">もっと見る ›</button></div><div class="grid" id="popularGrid"></div></section>
  <section class="section"><div class="sectionhead"><div><h2>🍳 料理カテゴリー</h2><div class="sub">作りたい料理から選ぼう</div></div></div><div class="categories" id="categories"></div></section>
  <section class="section"><div class="sectionhead"><div><h2>✎ 最近のマイレシピ</h2><div class="sub">自分で登録したレシピ</div></div><button class="textbtn" onclick="showPage('myrecipes')">すべて見る ›</button></div><div class="grid" id="recentGrid"></div></section>
- <section class="section"><div class="sectionhead"><div><h2>⭐ サンプルレシピ</h2><div class="sub">炊き込みモードで作る定番（内容は検証中）</div></div><button class="textbtn" onclick="filterCat('すべて')">もっと見る ›</button></div><div class="grid" id="popularGrid"></div></section>
- <section class="section"><div class="bannerrow"><button class="feature pink" onclick="editOriginal()"><span>📝</span>レシピを<br>登録する<small class="sub">成功したレシピを記録</small></button><button class="feature green" onclick="focusSearch()"><span>🥕</span>材料から探す<br>レシピ検索<small class="sub">ネットのレシピも探せる！</small></button></div></section>
+ <section class="section"><div class="bannerrow"><button class="feature pink" onclick="openVideoMaker()"><span>🎬</span>作った料理を<br>30秒動画に<small class="sub">写真を選ぶだけ・SNSに投稿</small></button><button class="feature green" onclick="focusSearch()"><span>🥕</span>材料から探す<br>レシピ検索<small class="sub">ネットのレシピも探せる！</small></button></div></section>
 </section>
 <section id="searchPage" class="hidden"><button class="back" onclick="showPage('home')">‹ ホーム</button><h1 class="page-title">レシピを探す</h1><div class="filterrow" id="filters"></div><div id="webSearch"></div><div class="grid" id="allGrid"></div></section>
 <section id="detailPage" class="hidden"><button class="back" onclick="goBack()">‹ 戻る</button><div id="detailContent"></div></section>
@@ -76,9 +76,9 @@ footer{font-size:10px;color:#a18f7d;text-align:center;padding:20px}
 <section id="mypagePage" class="hidden"><h1 class="page-title">マイページ・設定</h1>
  <div class="panel"><h3>🍚 わたしの炊飯器</h3><div class="settingrow"><span>炊飯容量</span><select id="capacitySelect" onchange="saveSettings()"><option value="3">3合炊き</option><option value="5.5">5.5合炊き</option><option value="10">1升炊き</option></select></div><p class="sub" style="line-height:1.6">人数を変えたとき、お米の量がこの容量を超えないかチェックします。</p></div>
  <div class="panel"><h3>💾 バックアップ</h3><p style="font-size:12px;line-height:1.7;margin-top:0">マイレシピとお気に入りはこの端末のブラウザだけに保存されています。機種変更やブラウザのデータ削除に備えて、ときどき書き出しておきましょう。</p><div class="formactions"><button class="secondary" onclick="exportData()">書き出す</button><button class="secondary" onclick="document.getElementById('importFile').click()">読み込む</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)"></div>
- <div class="panel"><h3>この試作版について</h3><p style="font-size:12px;line-height:1.7;margin:0">サンプルレシピの内容と炊飯器への適合性は、公開前に検証が必要です。</p></div>
+ <div class="panel"><h3>この試作版について</h3><p style="font-size:12px;line-height:1.7;margin:0">「✅ 検証済み」のレシピは、ショウタロウが記載の炊飯器・モードで実際に作って確かめたものです。「検証中」のレシピは内容を確認中です。どのレシピも、お使いの炊飯器の取扱説明書で調理モードや容量を確認してから作ってください。</p></div>
 </section>
-<footer>炊飯器マジック 試作版 Ver.0.7<br>© 2026 KOBATOBOOKS</footer>
+<footer>炊飯器マジック 試作版 Ver.0.8<br>© 2026 KOBATOBOOKS</footer>
 </main>
 <nav>
 <button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>ホーム</button>
@@ -88,13 +88,16 @@ footer{font-size:10px;color:#a18f7d;text-align:center;padding:20px}
 </nav>
 </div>
 <script>
-// ===== サンプルレシピ（炊き込みモードの定番だけ。内容は検証中） =====
+// ===== 公式レシピ（recipes.json から読み込む。読めないときはこの中身を使う） =====
 // IDはすべて文字列で扱う（v04のバグ原因：数値と文字列の混在）
-const sampleRecipes=[
+const fallbackRecipes=[
 {id:"7",name:"鮭ときのこの炊き込みご飯",cat:"ごはんもの",emoji:"🐟",time:"炊飯時間＋",desc:"鮭ときのこのうま味を楽しむご飯もの。",ingredients:[["米","2合"],["生鮭（骨取り）","2切れ"],["しめじ","1/2株"],["しょうゆ","大さじ1"],["酒","大さじ1"]],steps:["米を洗い、炊飯器の目盛りと説明書に従って水加減します。","鮭は骨・皮の扱いを確認し、きのこをほぐします。","具材を入れる量や順番は機種の炊き込みご飯の説明に従います。","炊き上がったら鮭の中心まで火が通っていることを確認し、骨がないか再確認してほぐします。"]},
 {id:"14",name:"カオマンガイ",cat:"ごはんもの",emoji:"🍚",time:"炊飯時間＋",desc:"鶏のうま味がご飯にしみ込むアジアンごはん。",ingredients:[["米","2合"],["鶏もも肉","1枚"],["しょうが","少々"],["長ねぎ","適量"]],steps:["鶏肉の厚みを整え、下処理します。","米と水分量は炊飯器の鶏肉入り炊飯レシピに対応する条件で準備します。","肉の量・配置・モードは機種の説明書に従います。","炊き上がり後、鶏肉の中心まで十分に加熱されたことを確認します。"]},
 {id:"15",name:"チキンピラフ",cat:"ごはんもの",emoji:"🍽️",time:"炊飯時間＋",desc:"具だくさんで満足感のある洋風ごはん。",ingredients:[["米","2合"],["鶏肉","100g"],["ミックスベジタブル","80g"],["コンソメ","小さじ2"]],steps:["米を洗い、具材を食べやすく切ります。","水分・調味料の量は炊飯器の炊き込みご飯の規定に合わせます。","具材の総量上限と炊き込みモードの使用条件を確認します。","炊き上がり後、鶏肉の加熱状態を確認して混ぜます。"]}
 ];
+let officialRecipes=fallbackRecipes;
+function normalizeOfficial(list){return (Array.isArray(list)?list:[]).filter(r=>r&&r.name&&Array.isArray(r.ingredients)&&Array.isArray(r.steps)).map(r=>({...r,id:String(r.id),original:false,verified:!!r.verified})).sort((a,b)=>b.verified-a.verified)}
+function loadOfficialRecipes(){fetch("recipes.json",{cache:"no-cache"}).then(res=>res.ok?res.json():Promise.reject()).then(list=>{const n=normalizeOfficial(list);if(!n.length)return;officialRecipes=n;renderHome();if(!document.getElementById("searchPage").classList.contains("hidden"))renderAll()}).catch(()=>{})}
 const cats=[["肉料理","🥩"],["魚料理","🐟"],["野菜料理","🥕"],["ごはんもの","🍚"],["スイーツ","🍰"]];
 const ID_RE=/^[\w-]{1,40}$/;
 
@@ -105,7 +108,7 @@ let originalRecipes=load("cm-original-recipes",[]).filter(r=>r&&typeof r==="obje
 let favorites=load("cm-favs",[]).map(String);
 let settings=Object.assign({capacity:3},load("cm-settings",{}));
 let currentCat="すべて",currentId=null,servings=2,lastListPage="search";
-function allRecipes(){return [...originalRecipes,...sampleRecipes]}
+function allRecipes(){return [...originalRecipes,...officialRecipes]}
 function findRecipe(id){return allRecipes().find(r=>r.id===String(id))}
 
 // ===== 小物 =====
@@ -116,16 +119,16 @@ function toast(msg){document.querySelectorAll(".toast").forEach(x=>x.remove());c
 // ===== 一覧カード =====
 function card(r){
  const pic=r.photo?`<img src="${esc(r.photo)}" alt="">`:esc(r.emoji||"🍳");
- return `<article class="card" onclick="openRecipe('${r.id}')"><button class="fav" aria-label="お気に入り" onclick="toggleFav('${r.id}',event)">${favorites.includes(r.id)?"♥":"♡"}</button><div class="foodpic">${pic}</div><div class="cardbody"><h3>${esc(r.name)}</h3><div class="meta"><span>⏱ ${esc(r.time||"時間未入力")}</span><span>${r.original?"✎ オリジナル":"サンプル"}</span></div></div></article>`}
+ return `<article class="card" onclick="openRecipe('${r.id}')"><button class="fav" aria-label="お気に入り" onclick="toggleFav('${r.id}',event)">${favorites.includes(r.id)?"♥":"♡"}</button><div class="foodpic">${pic}</div><div class="cardbody"><h3>${esc(r.name)}</h3><div class="meta"><span>⏱ ${esc(r.time||"時間未入力")}</span><span>${r.original?"✎ オリジナル":r.verified?"✅ 検証済み":"検証中"}</span></div></div></article>`}
 function renderCats(){document.getElementById("categories").innerHTML=cats.map(([c,i])=>`<button class="cat" onclick="filterCat('${c}')"><span class="ico">${i}</span>${c}</button>`).join("")}
 function renderHome(){
- document.getElementById("popularGrid").innerHTML=sampleRecipes.map(card).join("");
+ document.getElementById("popularGrid").innerHTML=officialRecipes.slice(0,6).map(card).join("");
  document.getElementById("recentGrid").innerHTML=originalRecipes.length?originalRecipes.slice(0,4).map(card).join(""):'<div class="empty">まだマイレシピがありません。<br>作ってうまくいったレシピを登録してみよう！</div>'}
-function renderFilters(){document.getElementById("filters").innerHTML=["すべて",...cats.map(c=>c[0])].map(c=>`<button class="${currentCat===c?"active":""}" onclick="filterCat('${c}')">${c}</button>`).join("")}
+function renderFilters(){document.getElementById("filters").innerHTML=["すべて","検証済み",...cats.map(c=>c[0])].map(c=>`<button class="${currentCat===c?"active":""}" onclick="filterCat('${c}')">${c}</button>`).join("")}
 function renderAll(){
  const q=document.getElementById("searchInput").value.trim();
  const ql=q.toLowerCase();
- const list=allRecipes().filter(r=>(currentCat==="すべて"||r.cat===currentCat)&&(!ql||(r.name+r.cat+(r.desc||"")+r.ingredients.map(x=>x[0]).join("")+(r.seasonings||"")).toLowerCase().includes(ql)));
+ const list=allRecipes().filter(r=>(currentCat==="すべて"||(currentCat==="検証済み"?r.verified:r.cat===currentCat))&&(!ql||(r.name+r.cat+(r.desc||"")+r.ingredients.map(x=>x[0]).join("")+(r.seasonings||"")).toLowerCase().includes(ql)));
  document.getElementById("allGrid").innerHTML=list.length?list.map(card).join(""):'<div class="empty">アプリ内には該当するレシピがありません。<br>上のボタンからネットで探してみよう。</div>';
  renderWebSearch(q)}
 function renderWebSearch(q){
@@ -203,8 +206,8 @@ function openRecipe(id){
  currentId=r.id;servings=r.baseServings||2;
  const src=safeUrl(r.sourceUrl||"");
  document.getElementById("detailContent").innerHTML=`<h1 class="page-title">${esc(r.name)}</h1>${r.photo?`<img class="recipephoto" src="${esc(r.photo)}" alt="">`:`<div class="detailhero">${esc(r.emoji)}</div>`}<p>${esc(r.desc)}</p>
-<div class="detailmeta"><span class="badge">⏱ ${esc(r.time||"時間未入力")}</span><span class="badge">${esc(r.cat)}</span><span class="badge">${r.original?"✎ オリジナル":"サンプル（検証中）"}</span></div>
-${r.original?`<div class="notice">⚠️ 機種適合性：${esc(r.compatibility||"未確認")}。登録した炊飯器・モードが使えることや、このレシピの安全性を確認した表示ではありません。取扱説明書を確認してください。<br>炊飯器：${esc(r.model||"未指定")} ／ モード：${esc(r.mode||"未指定")}</div>`:`<div class="notice">⚠️ サンプルレシピの内容と機種別の適合性は検証中です。炊飯器の取扱説明書で該当調理の可否・容量・条件を確認してください。</div>`}
+<div class="detailmeta"><span class="badge">⏱ ${esc(r.time||"時間未入力")}</span><span class="badge">${esc(r.cat)}</span><span class="badge">${r.original?"✎ オリジナル":r.verified?"✅ 検証済み":"検証中"}</span>${r.model?`<span class="badge">🍚 ${esc(r.model)}</span>`:""}${r.mode?`<span class="badge">⚙ ${esc(r.mode)}</span>`:""}</div>
+${r.original?`<div class="notice">⚠️ 機種適合性：${esc(r.compatibility||"未確認")}。登録した炊飯器・モードが使えることや、このレシピの安全性を確認した表示ではありません。取扱説明書を確認してください。<br>炊飯器：${esc(r.model||"未指定")} ／ モード：${esc(r.mode||"未指定")}</div>`:r.verified?`<div class="notice">✅ ${esc(r.verifiedBy||"ショウタロウ")}が「${esc(r.model||"記載の炊飯器")}」の「${esc(r.mode||"記載のモード")}」で実際に作って確かめたレシピです。炊飯器によって使えるモードや容量が違うので、お使いの機種の取扱説明書も確認してください。</div>`:`<div class="notice">⚠️ このレシピは内容を確認中です。炊飯器の取扱説明書で該当調理の可否・容量・条件を確認してください。</div>`}
 ${src?`<div class="panel source" style="font-size:12px">🔗 参考：<a href="${esc(src)}" target="_blank" rel="noopener">${esc(src)}</a></div>`:""}
 <div class="panel"><h3>🧺 材料 <span style="font-size:11px;font-weight:400;color:#8a7869">（人数に合わせて自動換算）</span></h3><div class="servings"><span>人数</span><button onclick="changeServings(-1)" aria-label="減らす">−</button><b id="servingNum">${servings}人前</b><button onclick="changeServings(1)" aria-label="増やす">＋</button></div><div id="ingredients">${ingredientHTML(r)}</div><div id="capacityNotice" class="notice" style="margin-bottom:0"></div></div>
 <div class="panel"><h3>👩‍🍳 作り方</h3>${r.steps.map((s,i)=>`<div class="step"><span class="num">${i+1}</span><p>${esc(s)}</p></div>`).join("")}</div>
@@ -357,7 +360,7 @@ function buildScenes(r,photos,sec,withIng,title,subtitle){
  scenes.push({dur:3.5,draw(ctx){drawBg(ctx);ctx.textAlign="center";ctx.textBaseline="middle";
   if(hero)drawPhoto(ctx,hero.img,VW/2,720,760,620,1.02);
   ctx.fillStyle="#57351f";ctx.font=`900 84px ${FONT}`;ctx.fillText("できあがり！",VW/2,1180);
-  ctx.font=`700 50px ${FONT}`;ctx.fillStyle="#765c45";ctx.fillText("レシピの記録は「炊飯器マジック」で",VW/2,1330);
+  ctx.font=`700 50px ${FONT}`;ctx.fillStyle="#765c45";ctx.fillText("レシピは「炊飯器マジック」で",VW/2,1330);
   ctx.fillStyle="#fff";rr(ctx,80,1400,920,110,55);ctx.fill();ctx.fillStyle="#b95b12";ctx.font=`800 38px ${FONT}`;ctx.fillText(APP_URL,VW/2,1456);
   ctx.fillStyle="#f47b20";rr(ctx,170,1545,740,96,48);ctx.fill();ctx.fillStyle="#fff";ctx.font=`900 44px ${FONT}`;ctx.fillText("アプリはプロフィールのリンクから👆",VW/2,1594);
   ctx.fillStyle="#a18f7d";ctx.font=`600 40px ${FONT}`;ctx.fillText("© 2026 KOBATOBOOKS",VW/2,1760)}});
@@ -405,7 +408,7 @@ function downloadVideo(){
  const a=document.createElement("a");a.href=URL.createObjectURL(v.blob);a.download=v.fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 
 // ===== 起動 =====
-renderCats();renderHome();renderFilters();
+renderCats();renderHome();renderFilters();loadOfficialRecipes();
 document.getElementById("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)doSearch()});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
