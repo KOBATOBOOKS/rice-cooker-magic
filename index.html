@@ -160,7 +160,7 @@ function toast(msg){document.querySelectorAll(".toast").forEach(x=>x.remove());c
 
 // ===== 一覧カード =====
 function card(r){
- const pic=r.photo?`<img src="${esc(r.photo)}" alt="">`:esc(r.emoji||"🍳");
+ const pic=r.photo?`<img src="${esc(r.photo)}" alt="" data-e="${esc(r.emoji||"🍳")}" onerror="this.parentNode.textContent=this.dataset.e">`:esc(r.emoji||"🍳");
  return `<article class="card" onclick="openRecipe('${r.id}')"><button class="fav" aria-label="お気に入り" onclick="toggleFav('${r.id}',event)">${favorites.includes(r.id)?"♥":"♡"}</button><div class="foodpic">${pic}</div><div class="cardbody"><h3>${esc(r.name)}</h3><div class="meta"><span>⏱ ${esc(r.time||"時間未入力")}</span><span>${r.original?(r.officialId?"📢 公開済み":"✎ オリジナル"):r.verified?"✅ 検証済み":"検証中"}</span>${r.videoUrl?"<span>▶ 動画あり</span>":""}</div></div></article>`}
 function renderCats(){document.getElementById("categories").innerHTML=cats.map(([c,i])=>`<button class="cat" onclick="filterCat('${c}')"><span class="ico">${i}</span>${c}</button>`).join("")}
 function renderHome(){
@@ -265,7 +265,7 @@ function openRecipe(id){
  const r=findRecipe(id);if(!r)return;
  currentId=r.id;servings=r.baseServings||2;
  const src=safeUrl(r.sourceUrl||""),vurl=safeUrl(r.videoUrl||""),yid=youtubeId(vurl);
- document.getElementById("detailContent").innerHTML=`<h1 class="page-title">${esc(r.name)}</h1>${r.photo?`<img class="recipephoto" src="${esc(r.photo)}" alt="">`:`<div class="detailhero">${esc(r.emoji)}</div>`}<p>${esc(r.desc)}</p>
+ document.getElementById("detailContent").innerHTML=`<h1 class="page-title">${esc(r.name)}</h1>${r.photo?`<img class="recipephoto" src="${esc(r.photo)}" alt="" data-e="${esc(r.emoji||"🍳")}" onerror="const d=document.createElement('div');d.className='detailhero';d.textContent=this.dataset.e;this.replaceWith(d)">`:`<div class="detailhero">${esc(r.emoji)}</div>`}<p>${esc(r.desc)}</p>
 ${vurl?`<a class="videolink" href="${esc(vurl)}" target="_blank" rel="noopener">${yid?`<img src="https://i.ytimg.com/vi/${yid}/hqdefault.jpg" alt="" loading="lazy">`:""}<span>▶ 作り方の動画を見る</span></a>`:""}
 <div class="detailmeta"><span class="badge">⏱ ${esc(r.time||"時間未入力")}</span><span class="badge">${esc(r.cat)}</span><span class="badge">${r.original?"✎ オリジナル":r.verified?"✅ 検証済み":"検証中"}</span>${r.model?`<span class="badge">🍚 ${esc(r.model)}</span>`:""}${r.mode?`<span class="badge">⚙ ${esc(r.mode)}</span>`:""}</div>
 ${r.original?`<div class="notice">⚠️ 機種適合性：${esc(r.compatibility||"未確認")}。登録した炊飯器・モードが使えることや、このレシピの安全性を確認した表示ではありません。取扱説明書を確認してください。<br>炊飯器：${esc(r.model||"未指定")} ／ モード：${esc(r.mode||"未指定")}</div>`:r.verified?`<div class="notice">✅ ${esc(r.verifiedBy||"ショウタロウ")}が「${esc(r.model||"記載の炊飯器")}」の「${esc(r.mode||"記載のモード")}」で実際に作って確かめたレシピです。炊飯器によって使えるモードや容量が違うので、お使いの機種の取扱説明書も確認してください。</div>`:`<div class="notice">⚠️ このレシピは内容を確認中です。炊飯器の取扱説明書で該当調理の可否・容量・条件を確認してください。</div>`}
@@ -359,14 +359,14 @@ async function exportOfficial(){
   const r=originalRecipes.find(x=>x.id===id);if(!r)continue;
   const oid=r.officialId||("r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
   const o=toOfficial(r,oid,verified);
-  if(/^data:image\//.test(r.photo||"")){o.photo=`photos/${oid}.jpg`;photos.push({name:`${oid}.jpg`,data:r.photo})}
+  if(/^data:image\//.test(r.photo||"")){o.photo=`img/${oid}.jpg`;photos.push({name:`${oid}.jpg`,data:r.photo})}
   else if(r.photo)o.photo=r.photo;
   const i=list.findIndex(x=>String(x.id)===oid);if(i>=0)list[i]=o;else list.unshift(o);
   r.officialId=oid}
  store("cm-original-recipes",originalRecipes);
  downloadBlob(new Blob([JSON.stringify(list,null,1)],{type:"application/json"}),"recipes.json");
  for(const p of photos){await new Promise(res=>setTimeout(res,700));downloadBlob(dataUrlToBlob(p.data),p.name)}
- document.getElementById("publishResult").innerHTML=`<div class="notice" style="margin-bottom:0">📥 ${1+photos.length}個のファイルを書き出しました。<br>① <b>recipes.json</b> を rice-cooker-magic の一番上に上書きアップロード<br>${photos.length?`② 写真（${photos.map(p=>esc(p.name)).join("、")}）を <b>photos</b> フォルダにアップロード<br>`:""}③ 1〜2分たつと、誰が開いても見えるようになります</div>`;
+ document.getElementById("publishResult").innerHTML=`<div class="notice" style="margin-bottom:0">📥 ${1+photos.length}個のファイルを書き出しました。<br>① <b>recipes.json</b> を rice-cooker-magic の一番上に上書きアップロード<br>${photos.length?`② 写真（${photos.map(p=>esc(p.name)).join("、")}）を <b>img</b> フォルダ（バナナケーキの写真と同じ場所）にアップロード<br>`:""}③ 1〜2分たつと、誰が開いても見えるようになります</div>`;
  renderPublishPanel()}
 function copyToMine(id){
  const r=findRecipe(id);if(!r)return;
