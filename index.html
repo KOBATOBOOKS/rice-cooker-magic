@@ -64,7 +64,7 @@ footer{font-size:10px;color:#a18f7d;text-align:center;padding:20px}
 <body>
 <div class="app">
 <header>
- <div class="brandrow"><button type="button" class="logo" aria-label="ホームに戻る" onclick="showPage('home')">🍚</button><div><div class="brand">炊飯器マジック</div><div class="tag">材料を入れて、スイッチON♪ 忙しい日も炊飯器におまかせ！</div></div><button class="gear" aria-label="設定" onclick="showPage('mypage')">⚙</button></div>
+ <div class="brandrow"><button type="button" class="logo" aria-label="ホームに戻る" onclick="showPage('home')">🍚</button><div><div class="brand">炊飯器マジック</div><div class="tag">材料を入れて、スイッチON♪ 忙しい日も炊飯器におまかせ！</div></div><button type="button" id="settingsButton" class="gear" aria-label="設定" aria-controls="mypagePage" aria-expanded="false" onclick="toggleSettings()">⚙</button></div>
  <div class="search"><input id="searchInput" type="search" placeholder="料理名・材料から探す" enterkeyhint="search"><button onclick="doSearch()">検索</button></div>
 </header>
 <main>
@@ -157,7 +157,15 @@ function doSearch(){currentCat="すべて";showPage("search");document.getElemen
 function focusSearch(){showPage("search");const i=document.getElementById("searchInput");i.focus()}
 
 // ===== 画面切り替え =====
+let currentPage="home",settingsReturnPage="home",settingsReturnScroll=0;
+function toggleSettings(){
+ if(currentPage!=="mypage"){showPage("mypage");return}
+ showPage(settingsReturnPage);window.scrollTo(0,settingsReturnScroll);
+}
 function showPage(p){
+ if(p==="mypage"&&currentPage!=="mypage"){settingsReturnPage=currentPage;settingsReturnScroll=window.scrollY}
+ currentPage=p;
+ document.getElementById("settingsButton").setAttribute("aria-expanded",String(p==="mypage"));
  ["home","search","detail","favorites","mypage","myrecipes","video"].forEach(x=>document.getElementById(x+"Page").classList.toggle("hidden",x!==p));
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p||((p==="detail"||p==="video")&&b.dataset.page===lastListPage)));
  if(!["detail","mypage","video"].includes(p))lastListPage=p;
