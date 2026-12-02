@@ -1,5 +1,49 @@
 [
  {
+  "id": "rmx68c2rzr9u",
+  "name": "バターチキンカレー",
+  "cat": "ごはんもの",
+  "emoji": "🍳",
+  "time": "約45分",
+  "desc": "",
+  "ingredients": [
+   [
+    "玉ねぎ",
+    "1個"
+   ],
+   [
+    "鶏もも肉",
+    "1枚"
+   ],
+   [
+    "トマト缶",
+    "400g"
+   ]
+  ],
+  "seasonings": "砂糖　　　大さじ１\nカレールー　4皿分\nバター　　　20ｇ",
+  "steps": [
+   "炊飯器に投入していきます。玉ねぎ1個みじん切り",
+   "鶏もも肉1枚1口大にカット",
+   "トマト缶400g",
+   "砂糖大さじ１",
+   "お好みのカレールー４皿分",
+   "バター２０g",
+   "普通炊飯スタート",
+   "炊飯後はこんな感じ",
+   "混ぜ混ぜして",
+   "お皿に盛り付けして完成"
+  ],
+  "baseServings": 4,
+  "model": "タイガーJBS-B055",
+  "mode": "普通炊飯",
+  "sourceUrl": "",
+  "videoUrl": "https://www.youtube.com/shorts/hOWizKzU_cM",
+  "verified": true,
+  "publishedAt": "2026-12-02",
+  "minutes": "45",
+  "photo": "photos/rmx68c2rzr9u.jpg"
+ },
+ {
   "id": "banana-cake",
   "name": "炊飯器バナナケーキ",
   "cat": "スイーツ",
