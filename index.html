@@ -32,7 +32,7 @@
 button,input,select,textarea{font:inherit}button{cursor:pointer;border:0}
 .app{max-width:520px;margin:auto;min-height:100vh;background:var(--cream);padding-bottom:82px;box-shadow:0 0 30px #0000000c}
 header{padding:calc(18px + env(safe-area-inset-top)) 18px 12px;background:linear-gradient(120deg,#fffaf0,#fff1d8);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
-.brandrow{display:flex;align-items:center;gap:10px}.logo{width:54px;height:54px;border-radius:18px;background:#fff;display:grid;place-items:center;font-size:30px;box-shadow:0 3px 10px #b8793430}.brand{font-weight:900;font-size:23px;color:var(--orange);line-height:1.1}.tag{font-size:11px;color:#765c45;margin-top:4px}.gear{margin-left:auto;background:transparent;font-size:23px;color:#88735e;padding:6px}
+.brandrow{display:flex;align-items:center;gap:10px}.logo{width:54px;height:54px;padding:0;flex-shrink:0;border-radius:18px;background:#fff;display:grid;place-items:center;font-size:30px;box-shadow:0 3px 10px #b8793430}.brand{font-weight:900;font-size:23px;color:var(--orange);line-height:1.1}.tag{font-size:11px;color:#765c45;margin-top:4px}.gear{margin-left:auto;background:transparent;font-size:23px;color:#88735e;padding:6px}
 .search{display:flex;gap:8px;margin-top:14px}.search input{min-width:0;flex:1;border:1px solid #f0d8bd;border-radius:24px;padding:12px 16px;background:#fff;outline:none}.search button,.primary{background:var(--orange);color:white;border-radius:24px;padding:11px 20px;font-weight:800}
 main{padding:16px}
 .hero{background:linear-gradient(120deg,#78411fdd,#b96c35aa),url('https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=1000') center/cover,#a4612f;border-radius:22px;min-height:205px;color:white;padding:22px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 6px 16px #9b61252b}
@@ -64,7 +64,7 @@ footer{font-size:10px;color:#a18f7d;text-align:center;padding:20px}
 <body>
 <div class="app">
 <header>
- <div class="brandrow"><div class="logo">🍚</div><div><div class="brand">炊飯器マジック</div><div class="tag">材料を入れて、スイッチON♪ 忙しい日も炊飯器におまかせ！</div></div><button class="gear" aria-label="設定" onclick="showPage('mypage')">⚙</button></div>
+ <div class="brandrow"><button type="button" class="logo" aria-label="ホームに戻る" onclick="showPage('home')">🍚</button><div><div class="brand">炊飯器マジック</div><div class="tag">材料を入れて、スイッチON♪ 忙しい日も炊飯器におまかせ！</div></div><button class="gear" aria-label="設定" onclick="showPage('mypage')">⚙</button></div>
  <div class="search"><input id="searchInput" type="search" placeholder="料理名・材料から探す" enterkeyhint="search"><button onclick="doSearch()">検索</button></div>
 </header>
 <main>
