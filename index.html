@@ -58,13 +58,20 @@ nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,
 #videoPreview{width:100%;max-height:70vh;border-radius:14px;background:#000;margin-top:10px}
 .videolink{display:block;position:relative;margin:12px 0;border-radius:16px;overflow:hidden;background:#3e2b20;color:#fff;text-decoration:none;text-align:center}.videolink img{display:block;width:100%;max-height:220px;object-fit:cover;opacity:.8}.videolink span{display:block;padding:12px;font-weight:800;background:#e2577a}
 footer{font-size:10px;color:#a18f7d;text-align:center;padding:20px}
+.logo img{width:100%;height:100%;object-fit:cover;border-radius:18px}
+.menuwrap{margin-left:auto;position:relative}.menubtn{background:transparent;font-size:27px;color:#88735e;padding:4px 8px;line-height:1}
+.menu{position:absolute;right:0;top:46px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px #57351f26;min-width:200px;padding:6px;z-index:30}.menu button{display:block;width:100%;text-align:left;background:transparent;color:var(--brown);padding:12px;border-radius:10px;font-size:14px;font-weight:700}.menu button:hover{background:#fff4e4}
+.about{width:100%;border-collapse:collapse;font-size:13px}.about th{text-align:left;color:var(--muted);font-weight:700;padding:10px 8px 10px 0;width:7.5em;vertical-align:top;border-bottom:1px dashed #ead9c5}.about td{padding:10px 0;border-bottom:1px dashed #ead9c5;word-break:break-all;line-height:1.6}.about tr:last-child th,.about tr:last-child td{border:0}
+.publishitem{display:flex;gap:8px;align-items:center;padding:8px 0;font-size:13px;border-bottom:1px dashed #ead9c5}.publishitem:last-child{border:0}.publishitem small{color:var(--muted)}
 @media(min-width:520px){body{padding:16px 0}.app{border-radius:24px;overflow:hidden;min-height:calc(100vh - 32px)}nav{bottom:16px;border-radius:0 0 24px 24px}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
- <div class="brandrow"><button type="button" class="logo" aria-label="ホームに戻る" onclick="showPage('home')">🍚</button><div><div class="brand">炊飯器マジック</div><div class="tag">材料を入れて、スイッチON♪ 忙しい日も炊飯器におまかせ！</div></div><button type="button" id="settingsButton" class="gear" aria-label="設定" aria-controls="mypagePage" aria-expanded="false" onclick="toggleSettings()">⚙</button></div>
+ <div class="brandrow"><button type="button" class="logo" aria-label="ホームに戻る" onclick="showPage('home')"><img src="logo.jpg" alt="KOBATOBOOKS" onerror="this.replaceWith('🍚')"></button><div><div class="brand">炊飯器マジック</div><div class="tag">材料を入れて、スイッチON♪ 忙しい日も炊飯器におまかせ！</div></div>
+ <div class="menuwrap"><button type="button" id="menuButton" class="menubtn" aria-label="メニュー" aria-haspopup="true" aria-controls="menu" aria-expanded="false" onclick="toggleMenu(event)">☰</button>
+  <div id="menu" class="menu hidden" role="menu"><button type="button" role="menuitem" onclick="menuGo('mypage')">⚙ 設定</button><button type="button" role="menuitem" onclick="menuGo('about')">ℹ️ このアプリについて</button></div></div></div>
  <div class="search"><input id="searchInput" type="search" placeholder="料理名・材料から探す" enterkeyhint="search"><button onclick="doSearch()">検索</button></div>
 </header>
 <main>
@@ -88,12 +95,14 @@ footer{font-size:10px;color:#a18f7d;text-align:center;padding:20px}
 </section>
 <section id="favoritesPage" class="hidden"><h1 class="page-title">お気に入り</h1><div class="sub" style="margin-bottom:12px">保存したレシピをいつでも確認できます</div><div class="grid" id="favGrid"></div></section>
 <section id="myrecipesPage" class="hidden"><button class="back" onclick="showPage('home')">‹ ホーム</button><h1 class="page-title">マイレシピ</h1><div class="notice">オリジナルレシピは機種適合性「未確認」で保存されます。調理前に必ず炊飯器の取扱説明書を確認してください。</div><button class="primary" onclick="editOriginal()">＋ レシピを追加</button><div id="recipeForm" class="panel hidden"></div><h3>自分のレシピ</h3><div id="myRecipeGrid" class="grid"></div></section>
-<section id="mypagePage" class="hidden"><h1 class="page-title">マイページ・設定</h1>
+<section id="aboutPage" class="hidden"><button class="back" onclick="menuBack()">‹ 戻る</button><h1 class="page-title">このアプリについて</h1><div class="panel"><table class="about" id="aboutTable"></table></div></section>
+<section id="mypagePage" class="hidden"><button class="back" onclick="menuBack()">‹ 戻る</button><h1 class="page-title">設定</h1>
  <div class="panel"><h3>🍚 わたしの炊飯器</h3><div class="settingrow"><span>炊飯容量</span><select id="capacitySelect" onchange="saveSettings()"><option value="3">3合炊き</option><option value="5.5">5.5合炊き</option><option value="10">1升炊き</option></select></div><p class="sub" style="line-height:1.6">人数を変えたとき、お米の量がこの容量を超えないかチェックします。</p></div>
  <div class="panel"><h3>💾 バックアップ</h3><p style="font-size:12px;line-height:1.7;margin-top:0">マイレシピとお気に入りはこの端末のブラウザだけに保存されています。機種変更やブラウザのデータ削除に備えて、ときどき書き出しておきましょう。</p><div class="formactions"><button class="secondary" onclick="exportData()">書き出す</button><button class="secondary" onclick="document.getElementById('importFile').click()">読み込む</button></div><input id="importFile" type="file" accept="application/json,.json" class="hidden" onchange="importData(event)"></div>
+ <div class="panel hidden" id="publishPanel"><h3>📢 公式レシピとして公開（KOBATO BOOKS用）</h3><p style="font-size:12px;line-height:1.7;margin-top:0">選んだマイレシピを、誰が開いても見える「公式レシピ」のファイルにします。書き出した <b>recipes.json</b> と写真を GitHub の rice-cooker-magic にアップロードすると公開されます。</p><div id="publishList"></div><label class="settingrow" style="margin-top:10px"><span>✅ 検証済みとして公開する</span><input type="checkbox" id="publishVerified" checked></label><div class="formactions"><button class="primary" onclick="exportOfficial()">公開用に書き出す</button></div><div id="publishResult"></div></div>
  <div class="panel"><h3>この試作版について</h3><p style="font-size:12px;line-height:1.7;margin:0">「✅ 検証済み」のレシピは、ショウタロウが記載の炊飯器・モードで実際に作って確かめたものです。「検証中」のレシピは内容を確認中です。どのレシピも、お使いの炊飯器の取扱説明書で調理モードや容量を確認してから作ってください。</p></div>
 </section>
-<footer>炊飯器マジック 試作版 Ver.0.9<br>© 2026 KOBATOBOOKS</footer>
+<footer><span id="footerVer"></span><br>© 2026 KOBATOBOOKS</footer>
 </main>
 <nav>
 <button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>ホーム</button>
@@ -103,6 +112,21 @@ footer{font-size:10px;color:#a18f7d;text-align:center;padding:20px}
 </nav>
 </div>
 <script>
+// ===== アプリの情報（KOBATOBOOKS アプリ共通ルール） =====
+// バージョンを上げるときは、この APP_INFO の version と updated だけ書き換える
+const APP_INFO={
+ name:"炊飯器マジック",
+ version:"1.0",
+ updated:"2026-12-02",
+ created:"2026年11月",
+ author:"Claude ／ KOBATOBOOKS",
+ method:"GitHub Pages",
+ host:"GitHubのサーバー（kobatobooks.github.io）※独自ドメインなし",
+ url:"https://kobatobooks.github.io/rice-cooker-magic/"
+};
+// URLの最後に ?kobato を付けて開くと「公開用に書き出す」が出る（KOBATO BOOKS用）
+const ADMIN=new URLSearchParams(location.search).has("kobato");
+
 // ===== 公式レシピ（recipes.json から読み込む。読めないときはこの中身を使う） =====
 // IDはすべて文字列で扱う（v04のバグ原因：数値と文字列の混在）
 const fallbackRecipes=[
@@ -111,8 +135,9 @@ const fallbackRecipes=[
 {id:"15",name:"チキンピラフ",cat:"ごはんもの",emoji:"🍽️",time:"炊飯時間＋",desc:"具だくさんで満足感のある洋風ごはん。",ingredients:[["米","2合"],["鶏肉","100g"],["ミックスベジタブル","80g"],["コンソメ","小さじ2"]],steps:["米を洗い、具材を食べやすく切ります。","水分・調味料の量は炊飯器の炊き込みご飯の規定に合わせます。","具材の総量上限と炊き込みモードの使用条件を確認します。","炊き上がり後、鶏肉の加熱状態を確認して混ぜます。"]}
 ];
 let officialRecipes=fallbackRecipes;
+let officialRaw=[],officialLoaded=false; // 書き出しのときに、今の recipes.json をそのまま土台にする
 function normalizeOfficial(list){return (Array.isArray(list)?list:[]).filter(r=>r&&r.name&&Array.isArray(r.ingredients)&&Array.isArray(r.steps)).map(r=>({...r,id:String(r.id),original:false,verified:!!r.verified})).sort((a,b)=>b.verified-a.verified)}
-function loadOfficialRecipes(){fetch("recipes.json",{cache:"no-cache"}).then(res=>res.ok?res.json():Promise.reject()).then(list=>{const n=normalizeOfficial(list);if(!n.length)return;officialRecipes=n;renderHome();if(!document.getElementById("searchPage").classList.contains("hidden"))renderAll()}).catch(()=>{})}
+function loadOfficialRecipes(){fetch("recipes.json",{cache:"no-cache"}).then(res=>res.ok?res.json():Promise.reject()).then(list=>{if(Array.isArray(list)){officialRaw=list;officialLoaded=true}const n=normalizeOfficial(list);if(!n.length)return;officialRecipes=n;renderHome();if(!document.getElementById("searchPage").classList.contains("hidden"))renderAll()}).catch(()=>{})}
 const cats=[["肉料理","🥩"],["魚料理","🐟"],["野菜料理","🥕"],["ごはんもの","🍚"],["スイーツ","🍰"]];
 const ID_RE=/^[\w-]{1,40}$/;
 
@@ -123,7 +148,8 @@ let originalRecipes=load("cm-original-recipes",[]).filter(r=>r&&typeof r==="obje
 let favorites=load("cm-favs",[]).map(String);
 let settings=Object.assign({capacity:3},load("cm-settings",{}));
 let currentCat="すべて",currentId=null,servings=2,lastListPage="search";
-function allRecipes(){return [...originalRecipes,...officialRecipes]}
+// 公開済みのマイレシピは、公式レシピと二重に出ないようにする（マイレシピ画面には出る）
+function allRecipes(){return [...originalRecipes.filter(r=>!(r.officialId&&officialRecipes.some(o=>o.id===r.officialId))),...officialRecipes]}
 function findRecipe(id){return allRecipes().find(r=>r.id===String(id))}
 
 // ===== 小物 =====
@@ -135,7 +161,7 @@ function toast(msg){document.querySelectorAll(".toast").forEach(x=>x.remove());c
 // ===== 一覧カード =====
 function card(r){
  const pic=r.photo?`<img src="${esc(r.photo)}" alt="">`:esc(r.emoji||"🍳");
- return `<article class="card" onclick="openRecipe('${r.id}')"><button class="fav" aria-label="お気に入り" onclick="toggleFav('${r.id}',event)">${favorites.includes(r.id)?"♥":"♡"}</button><div class="foodpic">${pic}</div><div class="cardbody"><h3>${esc(r.name)}</h3><div class="meta"><span>⏱ ${esc(r.time||"時間未入力")}</span><span>${r.original?"✎ オリジナル":r.verified?"✅ 検証済み":"検証中"}</span>${r.videoUrl?"<span>▶ 動画あり</span>":""}</div></div></article>`}
+ return `<article class="card" onclick="openRecipe('${r.id}')"><button class="fav" aria-label="お気に入り" onclick="toggleFav('${r.id}',event)">${favorites.includes(r.id)?"♥":"♡"}</button><div class="foodpic">${pic}</div><div class="cardbody"><h3>${esc(r.name)}</h3><div class="meta"><span>⏱ ${esc(r.time||"時間未入力")}</span><span>${r.original?(r.officialId?"📢 公開済み":"✎ オリジナル"):r.verified?"✅ 検証済み":"検証中"}</span>${r.videoUrl?"<span>▶ 動画あり</span>":""}</div></div></article>`}
 function renderCats(){document.getElementById("categories").innerHTML=cats.map(([c,i])=>`<button class="cat" onclick="filterCat('${c}')"><span class="ico">${i}</span>${c}</button>`).join("")}
 function renderHome(){
  document.getElementById("popularGrid").innerHTML=officialRecipes.slice(0,6).map(card).join("");
@@ -157,23 +183,30 @@ function doSearch(){currentCat="すべて";showPage("search");document.getElemen
 function focusSearch(){showPage("search");const i=document.getElementById("searchInput");i.focus()}
 
 // ===== 画面切り替え =====
-let currentPage="home",settingsReturnPage="home",settingsReturnScroll=0;
-function toggleSettings(){
- if(currentPage!=="mypage"){showPage("mypage");return}
- showPage(settingsReturnPage);window.scrollTo(0,settingsReturnScroll);
-}
+// ☰メニュー（設定・このアプリについて）
+let currentPage="home",menuReturnPage="home",menuReturnScroll=0;
+const MENU_PAGES=["mypage","about"];
+function toggleMenu(e){e.stopPropagation();const m=document.getElementById("menu"),open=m.classList.contains("hidden");m.classList.toggle("hidden",!open);document.getElementById("menuButton").setAttribute("aria-expanded",String(open))}
+function closeMenu(){document.getElementById("menu").classList.add("hidden");document.getElementById("menuButton").setAttribute("aria-expanded","false")}
+document.addEventListener("click",e=>{if(!e.target.closest(".menuwrap"))closeMenu()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
+function menuGo(p){closeMenu();showPage(p)}
+function menuBack(){showPage(menuReturnPage);window.scrollTo(0,menuReturnScroll)}
+function renderAbout(){
+ const rows=[["アプリ名",APP_INFO.name],["作成日",APP_INFO.created],["作成者",APP_INFO.author],["方式",APP_INFO.method],["公開先",APP_INFO.host],["URL",APP_INFO.url],["バージョン","Ver."+APP_INFO.version],["最終更新日",APP_INFO.updated]];
+ document.getElementById("aboutTable").innerHTML=rows.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}
 function showPage(p){
- if(p==="mypage"&&currentPage!=="mypage"){settingsReturnPage=currentPage;settingsReturnScroll=window.scrollY}
- currentPage=p;
- document.getElementById("settingsButton").setAttribute("aria-expanded",String(p==="mypage"));
- ["home","search","detail","favorites","mypage","myrecipes","video"].forEach(x=>document.getElementById(x+"Page").classList.toggle("hidden",x!==p));
+ if(MENU_PAGES.includes(p)&&!MENU_PAGES.includes(currentPage)){menuReturnPage=currentPage;menuReturnScroll=window.scrollY}
+ currentPage=p;closeMenu();
+ ["home","search","detail","favorites","mypage","myrecipes","video","about"].forEach(x=>document.getElementById(x+"Page").classList.toggle("hidden",x!==p));
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===p||((p==="detail"||p==="video")&&b.dataset.page===lastListPage)));
- if(!["detail","mypage","video"].includes(p))lastListPage=p;
+ if(!["detail","mypage","video","about"].includes(p))lastListPage=p;
+ if(p==="about")renderAbout();
  if(p==="home")renderHome();
  if(p==="search"){renderFilters();renderAll()}
  if(p==="favorites"){const a=allRecipes().filter(r=>favorites.includes(r.id));document.getElementById("favGrid").innerHTML=a.length?a.map(card).join(""):'<div class="empty">まだお気に入りはありません。<br>レシピの♡を押して保存しましょう。</div>'}
  if(p==="myrecipes")renderMyRecipes();
- if(p==="mypage")document.getElementById("capacitySelect").value=String(settings.capacity);
+ if(p==="mypage"){document.getElementById("capacitySelect").value=String(settings.capacity);renderPublishPanel()}
  window.scrollTo(0,0)}
 function goBack(){showPage(lastListPage||"home")}
 
@@ -185,6 +218,7 @@ function editOriginal(id=null){
  const f=document.getElementById("recipeForm");f.classList.remove("hidden");
  f.innerHTML=`<h3>${r?"レシピを編集":"レシピを登録"}</h3><form id="originalForm" class="formgrid" onsubmit="saveOriginal(event,'${r?r.id:""}')">
 <label class="formfield full">レシピ名<input name="name" required maxlength="60" value="${esc(r?.name)}"></label>
+<label class="formfield full">ひとこと説明<input name="desc" maxlength="60" value="${esc(r?.desc==="自分で登録したレシピ"?"":r?.desc)}" placeholder="例：つぶしたバナナを入れて押すだけのしっとりケーキ"></label>
 <label class="formfield">カテゴリー<select name="cat">${cats.map(([c])=>`<option ${r?.cat===c?"selected":""}>${c}</option>`).join("")}</select></label>
 <label class="formfield">基準人数<input name="servings" type="number" min="1" max="12" value="${esc(r?.baseServings||2)}" required></label>
 <label class="formfield">炊飯器・型番<input name="model" value="${esc(r?.model)}" placeholder="例：タイガー JBS-G055"></label>
@@ -210,7 +244,8 @@ async function saveOriginal(ev,id){
  const photo=file?await resizeImage(file):(old?.photo||"");
  const minutes=String(d.get("minutes")||"");
  const r={id:old?old.id:"o_"+Date.now(),original:true,name:String(d.get("name")).trim(),cat:String(d.get("cat")),emoji:"🍳",
-  time:minutes?`約${minutes}分`:"時間未入力",minutes,desc:"自分で登録したレシピ",
+  time:minutes?`約${minutes}分`:"時間未入力",minutes,desc:String(d.get("desc")||"").trim()||"自分で登録したレシピ",
+  ...(old?.officialId?{officialId:old.officialId}:{}),...(old?.fixedServings?{fixedServings:true,servingsLabel:old.servingsLabel||""}:{}),
   ingredients:parseIngredientLines(d.get("ingredients")),seasonings:String(d.get("seasonings")||""),
   steps:String(d.get("steps")).split("\n").map(s=>s.trim()).filter(Boolean),
   baseServings:Math.max(1,Number(d.get("servings"))||2),model:String(d.get("model")||""),mode:String(d.get("mode")||""),
@@ -238,6 +273,7 @@ ${src?`<div class="panel source" style="font-size:12px">🔗 参考：<a href="$
 <div class="panel"><h3>🧺 材料 ${r.fixedServings?"":`<span style="font-size:11px;font-weight:400;color:#8a7869">（人数に合わせて自動換算）</span>`}</h3>${r.fixedServings?`<div class="servings"><b>📏 ${esc(r.servingsLabel||"この分量で作ってください")}</b></div><p class="sub" style="line-height:1.6">ケーキなどは分量を変えると膨らみ方や加熱が変わるため、この分量のまま作ってください。</p>`:`<div class="servings"><span>人数</span><button onclick="changeServings(-1)" aria-label="減らす">−</button><b id="servingNum">${servings}人前</b><button onclick="changeServings(1)" aria-label="増やす">＋</button></div>`}<div id="ingredients">${ingredientHTML(r)}</div><div id="capacityNotice" class="notice${r.fixedServings?" hidden":""}" style="margin-bottom:0"></div></div>
 <div class="panel"><h3>👩‍🍳 作り方</h3>${r.steps.map((s,i)=>`<div class="step"><span class="num">${i+1}</span><p>${esc(s)}</p></div>`).join("")}</div>
 <button class="primary" style="width:100%;margin-top:4px;background:#e2577a" onclick="openVideoMaker('${r.id}')">🎬 写真から動画を作る</button>
+${ADMIN&&!r.original?`<div class="formactions"><button class="secondary" onclick="copyToMine('${r.id}')">✎ マイレシピにコピーして直す（公開用）</button></div>`:""}
 ${r.original?`<div class="formactions"><button class="secondary" onclick="editOriginal('${r.id}')">編集</button><button class="secondary" onclick="deleteOriginal('${r.id}')">削除</button></div>`:""}
 <button id="detailFav" class="primary" style="width:100%;margin-top:14px" onclick="toggleFav('${r.id}')"></button>`;
  updateDetailFav();showPage("detail");updateCapacityNotice(r)}
@@ -295,11 +331,52 @@ function showPageKeepScroll(p){const y=window.scrollY;showPage(p);window.scrollT
 
 // ===== 設定・バックアップ =====
 function saveSettings(){settings.capacity=Number(document.getElementById("capacitySelect").value);store("cm-settings",settings);toast("設定を保存しました")}
+function downloadBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 function exportData(){
  const data={app:"rice-cooker-magic",version:1,exportedAt:new Date().toISOString(),originalRecipes,favorites,settings};
- const blob=new Blob([JSON.stringify(data,null,1)],{type:"application/json"});
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`炊飯器マジック_バックアップ_${new Date().toISOString().slice(0,10)}.json`;
- document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+ downloadBlob(new Blob([JSON.stringify(data,null,1)],{type:"application/json"}),`炊飯器マジック_バックアップ_${new Date().toISOString().slice(0,10)}.json`)}
+
+// ===== 公式レシピとして公開（KOBATO BOOKS用・?kobato で開いたときだけ） =====
+function renderPublishPanel(){
+ const panel=document.getElementById("publishPanel");panel.classList.toggle("hidden",!ADMIN);if(!ADMIN)return;
+ document.getElementById("publishList").innerHTML=originalRecipes.length?originalRecipes.map(r=>`<label class="publishitem"><input type="checkbox" value="${esc(r.id)}"><span>${esc(r.name)} ${r.officialId?"<small>（公開済み→上書き）</small>":""}${r.photo?"":"<small>（写真なし）</small>"}</span></label>`).join(""):'<div class="empty" style="padding:12px">マイレシピがまだありません</div>'}
+function toOfficial(r,id,verified){
+ const o={id,name:r.name,cat:r.cat,emoji:r.emoji||"🍳",time:r.time||"",desc:r.desc==="自分で登録したレシピ"?"":(r.desc||""),
+  ingredients:r.ingredients,seasonings:r.seasonings||"",steps:r.steps,baseServings:r.baseServings||2,
+  model:r.model||"",mode:r.mode||"",sourceUrl:safeUrl(r.sourceUrl||""),videoUrl:safeUrl(r.videoUrl||""),verified,publishedAt:new Date().toISOString().slice(0,10)};
+ if(r.minutes)o.minutes=r.minutes;
+ if(r.fixedServings){o.fixedServings=true;o.servingsLabel=r.servingsLabel||""}
+ return o}
+function dataUrlToBlob(u){const [h,b]=u.split(",");const bin=atob(b);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);return new Blob([arr],{type:(h.match(/data:([^;]+)/)||[])[1]||"image/jpeg"})}
+async function exportOfficial(){
+ // 今の recipes.json を読めていないと、既存の公式レシピを消してしまうので止める
+ if(!officialLoaded){toast("今の公式レシピ（recipes.json）を読み込めていません。ネットにつないで開き直してください");return}
+ const ids=[...document.querySelectorAll("#publishList input:checked")].map(x=>x.value);
+ if(!ids.length){toast("公開するレシピを選んでください");return}
+ const verified=document.getElementById("publishVerified").checked;
+ const list=officialRaw.slice(),photos=[];
+ for(const id of ids){
+  const r=originalRecipes.find(x=>x.id===id);if(!r)continue;
+  const oid=r.officialId||("r"+Date.now().toString(36)+Math.random().toString(36).slice(2,5));
+  const o=toOfficial(r,oid,verified);
+  if(/^data:image\//.test(r.photo||"")){o.photo=`photos/${oid}.jpg`;photos.push({name:`${oid}.jpg`,data:r.photo})}
+  else if(r.photo)o.photo=r.photo;
+  const i=list.findIndex(x=>String(x.id)===oid);if(i>=0)list[i]=o;else list.unshift(o);
+  r.officialId=oid}
+ store("cm-original-recipes",originalRecipes);
+ downloadBlob(new Blob([JSON.stringify(list,null,1)],{type:"application/json"}),"recipes.json");
+ for(const p of photos){await new Promise(res=>setTimeout(res,700));downloadBlob(dataUrlToBlob(p.data),p.name)}
+ document.getElementById("publishResult").innerHTML=`<div class="notice" style="margin-bottom:0">📥 ${1+photos.length}個のファイルを書き出しました。<br>① <b>recipes.json</b> を rice-cooker-magic の一番上に上書きアップロード<br>${photos.length?`② 写真（${photos.map(p=>esc(p.name)).join("、")}）を <b>photos</b> フォルダにアップロード<br>`:""}③ 1〜2分たつと、誰が開いても見えるようになります</div>`;
+ renderPublishPanel()}
+function copyToMine(id){
+ const r=findRecipe(id);if(!r)return;
+ const ex=originalRecipes.find(x=>x.officialId===r.id);if(ex){editOriginal(ex.id);return}
+ const c={...r,id:"o_"+Date.now(),original:true,officialId:r.id,compatibility:"未確認",updatedAt:Date.now()};
+ delete c.verified;delete c.verifiedBy;delete c.publishedAt;
+ if(Array.isArray(c.seasonings))c.seasonings=c.seasonings.map(x=>x.join(" ")).join("\n");
+ originalRecipes=[c,...originalRecipes];
+ if(!store("cm-original-recipes",originalRecipes))return;
+ toast("マイレシピにコピーしました。直したら「公開用に書き出す」で上書きできます");editOriginal(c.id)}
 function importData(ev){
  const file=ev.target.files?.[0];if(!file)return;
  const reader=new FileReader();
@@ -441,6 +518,7 @@ function downloadVideo(){
  const a=document.createElement("a");a.href=URL.createObjectURL(v.blob);a.download=v.fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 
 // ===== 起動 =====
+document.getElementById("footerVer").textContent=`${APP_INFO.name} Ver.${APP_INFO.version}`;
 renderCats();renderHome();renderFilters();loadOfficialRecipes();
 document.getElementById("searchInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing)doSearch()});
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
