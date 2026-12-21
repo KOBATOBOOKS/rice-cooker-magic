@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 更新：🔥Fire🔥 2026-12-07 23:45 JST -->
+<!-- 更新：🔥Fire🔥 2026-12-21 23:12 JST -->
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
@@ -79,6 +79,13 @@ footer{font-size:10px;color:#a18f7d;text-align:center;padding:20px}
 <section id="homePage">
  <div class="hero"><div><span class="pill">入れて、押すだけ♪</span><h1>忙しい日の<br>炊飯器ごはん</h1><p>一人暮らし・共働き・料理が苦手でも大丈夫。実際に作って確かめたレシピだけ</p></div><button onclick="filterCat('すべて')">🍚 レシピを見る</button></div>
  <section class="section"><div class="sectionhead"><div><h2>✅ 炊飯器マジックのレシピ</h2><div class="sub">ショウタロウが実際に作って確かめたレシピ（順次追加中）</div></div><button class="textbtn" onclick="filterCat('すべて')">もっと見る ›</button></div><div class="grid" id="popularGrid"></div></section>
+  <section class="section" aria-labelledby="cooking-shorts-title">
+   <div class="sectionhead"><div><h2 id="cooking-shorts-title">🎬 作ってみた動画</h2><div class="sub">KOBATO BOOKSのYouTubeショート（動画のみ）</div></div></div>
+   <div class="grid">
+    <a class="videolink" href="https://www.youtube.com/shorts/wgdwFcvPDFY" target="_blank" rel="noopener"><span>▶ スープカレー</span></a>
+    <a class="videolink" href="https://www.youtube.com/shorts/XHtjVw1ZnUc" target="_blank" rel="noopener"><span>▶ ガトーショコラ</span></a>
+   </div>
+  </section>
  <section class="section"><div class="sectionhead"><div><h2>🍳 料理カテゴリー</h2><div class="sub">作りたい料理から選ぼう</div></div></div><div class="categories" id="categories"></div></section>
  <section class="section"><div class="sectionhead"><div><h2>✎ 最近のマイレシピ</h2><div class="sub">自分で登録したレシピ</div></div><button class="textbtn" onclick="showPage('myrecipes')">すべて見る ›</button></div><div class="grid" id="recentGrid"></div></section>
  <section class="section"><div class="bannerrow"><button class="feature pink" onclick="openVideoMaker()"><span>🎬</span>作った料理を<br>30秒動画に<small class="sub">写真を選ぶだけ・SNSに投稿</small></button><button class="feature green" onclick="focusSearch()"><span>🥕</span>材料から探す<br>レシピ検索<small class="sub">ネットのレシピも探せる！</small></button></div></section>
